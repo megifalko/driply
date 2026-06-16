@@ -1,66 +1,87 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { supabase } from "@/lib/supabase";
+import {
+  Badge,
+  Button,
+  Card,
+  Container,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 
-export default function Home() {
+async function getCoffees() {
+  const { data, error } = await supabase
+    .from("coffees")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  return { data, error };
+}
+
+export default async function Home() {
+  const { data, error } = await getCoffees();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Container size="sm" py="xl">
+      <Stack gap="lg">
+        <Group justify="space-between" align="flex-start">
+          <div>
+            <Title order={1}>Driply</Title>
+            <Text c="dimmed" mt="xs">
+              Next.js + Mantine + Supabase + Gemini
+            </Text>
+          </div>
+
+          <Badge color="coffee" variant="light">
+            setup test
+          </Badge>
+        </Group>
+
+        <Card withBorder radius="lg" p="lg">
+          <Title order={3}>Supabase test</Title>
+
+          {error ? (
+            <Text c="red" mt="sm">
+              {error.message}
+            </Text>
+          ) : (
+            <Stack mt="md">
+              {data?.map((coffee) => (
+                <Card key={coffee.id} withBorder radius="md">
+                  <Group justify="space-between">
+                    <div>
+                      <Text fw={700}>{coffee.name}</Text>
+                      <Text size="sm" c="dimmed">
+                        {coffee.roaster}
+                      </Text>
+                    </div>
+
+                    <Badge color="coffee">{coffee.rating}/5</Badge>
+                  </Group>
+
+                  {coffee.notes && (
+                    <Text size="sm" mt="xs">
+                      {coffee.notes}
+                    </Text>
+                  )}
+                </Card>
+              ))}
+            </Stack>
+          )}
+        </Card>
+
+        <Card withBorder radius="lg" p="lg">
+          <Title order={3}>Gemini test</Title>
+          <Text size="sm" c="dimmed" mt="xs">
+            Otwórz endpoint:
+          </Text>
+
+          <Button component="a" href="/api/test-gemini" target="_blank" mt="md">
+            Test Gemini API
+          </Button>
+        </Card>
+      </Stack>
+    </Container>
   );
 }
